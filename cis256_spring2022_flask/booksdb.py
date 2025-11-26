@@ -46,10 +46,10 @@ class BooksDB:
         self.db.close()
         return publisherlist
 
-    def getbooksbypublisherid(self,pubid):
+    def getbooksbypublisherid(self,publisherid):
         self.db = sqlite3.connect(self.dbpath.resolve())
         self.db.execute("PRAGMA foreign_keys = 1")
-        searchterm = (pubid,)  # Even if only one value, sqlite queries assume the parameters that match the ? are in a tuple
+        searchterm = (publisherid,)  # Even if only one value, sqlite queries assume the parameters that match the ? are in a tuple
         cursor = self.db.execute("""SELECT b.title, b.yearpub,a.first_name,a.last_name,p.publisher_name
                         FROM books AS b INNER JOIN books_authors AS ba ON b.book_id = ba.book_id
                         INNER JOIN authors AS a ON a.author_id = ba.author_id

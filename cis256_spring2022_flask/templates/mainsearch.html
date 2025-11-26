@@ -2,22 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Book Search</title>
+    <title>Main Search</title>
 </head>
 <body>
+<h1>Book Search</h1>
+
 <form method="post" action="/search">
-    {{form.csrf_token}}
-<br />
-
-    {{form.search_choice}}
-    <br />
-    {% if form.errors %}
-    <p> {{form.errors.items()}}</p>
-
-    {% endif %}
-     <br />
-    <input type="submit" name="submitted" value="Go to Search Option"/>
-
+    {{ form.csrf_token }}
+    {{ form.search_choice }}
+    <input type="submit" value="Go">
 </form>
 
 </body>

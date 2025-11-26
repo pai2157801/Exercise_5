@@ -1,10 +1,12 @@
 from flask import Flask, render_template, request, url_for, redirect, session
 from string import Template
 from loginwtf import LoginWTF
-from searchwtf import SearchWTF,ByAuthorIdWTF
+from searchwtf import SearchWTF,ByAuthorIdWTF, ByTitleWTF, ByPublisherIdWTF
 from booksdb import BooksDB
 from flask_session import Session
 from flask_bcrypt import Bcrypt
+#from createbookdb import CreateBookDB
+
 from wtforms import StringField, TextAreaField, DateField,DecimalField,FloatField,IntegerField,RadioField,SelectField
 from wtforms import HiddenField,PasswordField
 
@@ -20,7 +22,7 @@ Session(app)
 
 @app.route("/")
 def index():
-    return "Hello World"
+    return "Hello World from flask_main" # adjusted to track what program was being accessed
 
 
 @app.route("/aboutme")
@@ -109,13 +111,12 @@ The sections below are your work area
 @app.route('/search', methods=['GET','POST'])
 def searchchoices():
     searchform = SearchWTF()
-    if searchform.validate_on_submit():
-        if request.form['search_choice'] == None:
-            # This does not seem to work right at this point
-            # But as long as user does pick a search type, the else: works fine
-            return redirect('/')
+    if request.method == 'POST':
+        searchtype = request.form.get('search_choice', '')
+        if searchtype in ('byAuthor', 'byTitle', 'byPublisher'):
+            return search_router(searchtype)
         else:
-            return search_router(request.form['search_choice'])
+            return redirect('/')
     return render_template('mainsearch.html',form=searchform)
 
 
@@ -125,10 +126,11 @@ def search_router(searchtype):
         byauthorform = ByAuthorIdWTF()
         return render_template('byauthor.html', form=byauthorform)
     elif searchtype == 'byTitle':
-        return "You Choose by Title"
+        bytitleform = ByTitleWTF()
+        return render_template('bytitle.html', form=bytitleform)
     elif searchtype == 'byPublisher':
-        return "You Choose by Publisher"
-
+        bypublisherform = ByPublisherIdWTF()
+        return render_template('bypublisher.html', form=bypublisherform)
 
 @app.route('/results/<option>', methods=['POST'])
 def search_results(option=None):
@@ -139,12 +141,16 @@ def search_results(option=None):
         books = mydb.getbooksbyauthorid(request.form['author_choice'])
         return render_template('booksbyauthorid.html', data=books)
     elif option == "booksbypublisherid":
-        return "Should list books by publisherid"
+        mydb = BooksDB()
+        books = mydb.getbooksbypublisherid(request.form['publisher_choice'])
+        return render_template('booksbypublisherid.html', data=books)
+        #return "Should list books by publisherid"
     elif option == "booksbytitle":
-        return "Should list books by title"
+        mydb = BooksDB()
+        books = mydb.getbooksbytitle(request.form['title_choice'])
+        return render_template('booksbytitle.html', data=books)
+        #return "Should list books by title"
 
-
-
-
-if __name__ == "__main__":
-    app.run()
+if __name__ == "__main__": # had to change it because I had zombie processes on port 5000
+    print(">>> RUNNING CIS256 flask_main.py ON PORT 5001 <<<")
+    app.run(port=5001)
